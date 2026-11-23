@@ -5053,6 +5053,10 @@ tr:hover td {
     gap: 10px;
 }
 
+.story-quiz-actions [hidden] {
+    display: none;
+}
+
 .story-quiz-score {
     font-size: 2rem;
     font-weight: 800;

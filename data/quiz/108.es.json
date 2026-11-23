@@ -1,0 +1,67 @@
+{
+    "book_id": 108,
+    "title": "El secreto de la montaña nevada",
+    "intro": "Este cuestionario revisa lo que aprendiste sobre presión, peso, fuerza perpendicular y fuerza.",
+    "questions": [
+        {
+            "id": 1,
+            "prompt": "¿Por qué las raquetas de nieve ayudan a que una persona se hunda menos en la nieve blanda?",
+            "choices": [
+                "Aumentan el peso de la persona",
+                "Distribuyen la misma fuerza sobre un área mayor",
+                "Disminuyen la fuerza de la gravedad",
+                "Hacen la nieve más dura"
+            ],
+            "correct_index": 1,
+            "explanation": "Las raquetas de nieve distribuyen la misma fuerza sobre un área mayor, lo que baja la presión y reduce el hundimiento."
+        },
+        {
+            "id": 2,
+            "prompt": "¿Cuál es la fórmula de la presión?",
+            "choices": [
+                "Presión = Fuerza × Área",
+                "Presión = Área ÷ Fuerza",
+                "Presión = Fuerza ÷ Área",
+                "Presión = Masa × Gravedad"
+            ],
+            "correct_index": 2,
+            "explanation": "La presión es la fuerza dividida entre el área: P = F ÷ A."
+        },
+        {
+            "id": 3,
+            "prompt": "¿Qué es el peso?",
+            "choices": [
+                "La cantidad de materia de un objeto",
+                "La fuerza gravitatoria que actúa sobre un objeto",
+                "El área que cubre un objeto",
+                "La presión que produce un objeto"
+            ],
+            "correct_index": 1,
+            "explanation": "El peso es la fuerza gravitatoria que actúa sobre un objeto (W = mg)."
+        },
+        {
+            "id": 4,
+            "prompt": "¿Qué es la fuerza perpendicular a una superficie?",
+            "choices": [
+                "Una fuerza que actúa paralela a una superficie",
+                "Una fuerza que actúa perpendicular a una superficie",
+                "La masa de un objeto",
+                "El área de una superficie"
+            ],
+            "correct_index": 1,
+            "explanation": "La fuerza perpendicular a una superficie actúa a 90° respecto a ella."
+        },
+        {
+            "id": 5,
+            "prompt": "Una caja aplica una fuerza de 50 N sobre un área de 0.1 m². ¿Qué presión produce?",
+            "choices": [
+                "5 Pa",
+                "50 Pa",
+                "500 Pa",
+                "5000 Pa"
+            ],
+            "correct_index": 2,
+            "explanation": "Presión = Fuerza ÷ Área = 50 N ÷ 0.1 m² = 500 Pa."
+        }
+    ]
+}

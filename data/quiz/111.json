@@ -1,0 +1,67 @@
+{
+    "book_id": 111,
+    "title": "The Invisible Push of Air",
+    "intro": "This quiz checks what you learned about atmospheric pressure and its everyday uses.",
+    "questions": [
+        {
+            "id": 1,
+            "prompt": "What causes atmospheric pressure?",
+            "choices": [
+                "Heat from the Sun",
+                "The weight of air surrounding Earth",
+                "The movement of clouds",
+                "The rotation of Earth"
+            ],
+            "correct_index": 1,
+            "explanation": "The air surrounding Earth has weight, and the pressure exerted by this air is atmospheric pressure."
+        },
+        {
+            "id": 2,
+            "prompt": "Which instrument is used to measure atmospheric pressure?",
+            "choices": [
+                "Thermometer",
+                "Hygrometer",
+                "Barometer",
+                "Anemometer"
+            ],
+            "correct_index": 2,
+            "explanation": "Atmospheric pressure is measured with a barometer (such as a mercury barometer or an aneroid barometer)."
+        },
+        {
+            "id": 3,
+            "prompt": "Why did the metal can collapse when it was placed upside down in cold water?",
+            "choices": [
+                "The cold water made the metal heavier",
+                "The steam expanded inside the can",
+                "The atmospheric pressure outside disappeared",
+                "The steam condensed, lowering the pressure inside the can"
+            ],
+            "correct_index": 3,
+            "explanation": "When the steam cooled and condensed into water, pressure inside the can dropped, so the greater outside atmospheric pressure crushed it."
+        },
+        {
+            "id": 4,
+            "prompt": "Why does juice rise through a straw when you suck on it?",
+            "choices": [
+                "Atmospheric pressure pushes the juice upward when pressure inside the straw decreases",
+                "Gravity pulls the juice upward",
+                "The straw creates more juice",
+                "Air pressure inside the straw becomes greater than outside"
+            ],
+            "correct_index": 0,
+            "explanation": "Sucking lowers the air pressure inside the straw, so the greater atmospheric pressure on the juice's surface pushes juice up the straw."
+        },
+        {
+            "id": 5,
+            "prompt": "What happens to the total pressure on a fish as it swims deeper underwater?",
+            "choices": [
+                "It decreases",
+                "It stays the same",
+                "It increases",
+                "It becomes zero"
+            ],
+            "correct_index": 2,
+            "explanation": "Total pressure underwater is Ptotal = Patm + hdg, so as depth (h) increases, total pressure increases."
+        }
+    ]
+}

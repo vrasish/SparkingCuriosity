@@ -1,0 +1,67 @@
+{
+    "book_id": 112,
+    "title": "Friction in Action",
+    "intro": "This quiz checks what you learned about friction and the factors that affect it.",
+    "questions": [
+        {
+            "id": 1,
+            "prompt": "What is friction?",
+            "choices": [
+                "A force that makes objects move faster",
+                "A force that opposes motion between touching surfaces",
+                "A force that pulls objects toward Earth",
+                "A force that acts only on moving objects"
+            ],
+            "correct_index": 1,
+            "explanation": "Friction is a contact force that opposes relative motion or attempted motion between two touching surfaces."
+        },
+        {
+            "id": 2,
+            "prompt": "Why does a wooden block usually slide more easily on smooth marble than on rough wood?",
+            "choices": [
+                "Smooth marble has greater friction",
+                "Rough wood has no friction",
+                "Rough wood has more surface irregularities that contribute to friction",
+                "Smooth marble makes the block lighter"
+            ],
+            "correct_index": 2,
+            "explanation": "Rough wood has more tiny surface irregularities that catch against the block, producing greater friction than smooth marble."
+        },
+        {
+            "id": 3,
+            "prompt": "A spring balance reads 50 N just as a wooden box begins to move. What is the approximate maximum static friction?",
+            "choices": [
+                "25 N",
+                "100 N",
+                "0 N",
+                "50 N"
+            ],
+            "correct_index": 3,
+            "explanation": "The spring balance measures the force needed to overcome static friction, so a reading of 50 N just as the box begins to move means the maximum static friction is approximately 50 N."
+        },
+        {
+            "id": 4,
+            "prompt": "Why is a heavier box generally harder to push across the same floor?",
+            "choices": [
+                "It presses against the floor with greater force, increasing friction",
+                "It has a smaller contact area",
+                "It has less friction than a lighter box",
+                "Its weight eliminates friction"
+            ],
+            "correct_index": 0,
+            "explanation": "Greater pressing force between touching surfaces generally increases friction, making a heavier box harder to push."
+        },
+        {
+            "id": 5,
+            "prompt": "What happens to friction when the same rectangular wooden block is placed on its smaller side instead of its larger side, under the same dry surface conditions?",
+            "choices": [
+                "Friction doubles",
+                "Friction becomes zero",
+                "Friction remains approximately the same",
+                "Friction always increases"
+            ],
+            "correct_index": 2,
+            "explanation": "For ordinary dry surfaces under the same conditions, friction does not depend significantly on apparent contact area, so it remains approximately the same."
+        }
+    ]
+}

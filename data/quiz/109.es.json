@@ -1,0 +1,67 @@
+{
+    "book_id": 109,
+    "title": "El misterio de los bordes afilados y las orugas anchas",
+    "intro": "Este cuestionario revisa lo que aprendiste sobre los usos cotidianos de la presión.",
+    "questions": [
+        {
+            "id": 1,
+            "prompt": "¿Qué ocurre con la presión cuando la misma fuerza actúa sobre un área menor?",
+            "choices": [
+                "La presión disminuye",
+                "La presión aumenta",
+                "La presión se mantiene igual",
+                "La presión se vuelve cero"
+            ],
+            "correct_index": 1,
+            "explanation": "Para la misma fuerza, un área de contacto menor produce mayor presión (P = F ÷ A)."
+        },
+        {
+            "id": 2,
+            "prompt": "¿Cuál de estas situaciones produce menos presión sobre el suelo?",
+            "choices": [
+                "Un tractor con neumáticos estrechos",
+                "Una persona apoyada en un solo pie",
+                "Un vehículo de nieve con orugas continuas",
+                "Un cuchillo afilado cortando una manzana"
+            ],
+            "correct_index": 2,
+            "explanation": "Las orugas continuas distribuyen la fuerza sobre un área de contacto mayor, así que la presión sobre el suelo es menor."
+        },
+        {
+            "id": 3,
+            "prompt": "Un niño pesa 400 N. Si se apoya en un solo pie con un área de contacto de 0.01 m², ¿qué presión ejerce?",
+            "choices": [
+                "4 000 Pa",
+                "20 000 Pa",
+                "40 000 Pa",
+                "400 000 Pa"
+            ],
+            "correct_index": 2,
+            "explanation": "Presión = Fuerza ÷ Área = 400 N ÷ 0.01 m² = 40 000 Pa."
+        },
+        {
+            "id": 4,
+            "prompt": "Si un niño pasa de apoyarse en ambos pies a apoyarse en un solo pie, ¿qué ocurre con la presión sobre el suelo?",
+            "choices": [
+                "Disminuye porque su peso disminuye",
+                "Aumenta porque el área de contacto se hace más pequeña",
+                "Se mantiene igual porque su masa no cambia",
+                "Se vuelve cero porque levanta un pie"
+            ],
+            "correct_index": 1,
+            "explanation": "Su peso se mantiene igual, pero al apoyarse en un solo pie el área de contacto se reduce a la mitad, así que la presión aumenta."
+        },
+        {
+            "id": 5,
+            "prompt": "¿Cuál afirmación explica mejor la relación entre fuerza, área y presión?",
+            "choices": [
+                "Para la misma fuerza, un área de contacto mayor produce mayor presión",
+                "Para la misma fuerza, un área de contacto menor produce mayor presión",
+                "La presión no depende del área de contacto",
+                "La presión siempre aumenta cuando el peso se mantiene igual"
+            ],
+            "correct_index": 1,
+            "explanation": "La presión es la fuerza dividida entre el área, así que la misma fuerza sobre un área menor significa mayor presión."
+        }
+    ]
+}

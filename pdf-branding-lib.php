@@ -77,6 +77,8 @@ function pdf_compact_brand_book_ids(): array
         108, // The Secret of the Snowy Mountain
         109, // The Mystery of Sharp Edges and Wide Tracks
         110, // The Amazing World of Water Pressure
+        111, // The Invisible Push of Air
+        112, // Friction in Action
     ];
 }
 

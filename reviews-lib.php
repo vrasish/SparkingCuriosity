@@ -167,14 +167,15 @@ function get_book_reviews(PDO $pdo, int $bookId, int $limit = 50): array
     $stmt->bindValue(2, max(1, $limit), PDO::PARAM_INT);
     $stmt->execute();
 
+    $readerLabel = function_exists('t') ? t('book.review_author_anonymous') : 'Reader';
     $reviews = [];
     foreach ($stmt->fetchAll() as $row) {
-        $name = trim((string) ($row['full_name'] ?? ''));
         $reviews[] = [
             'review_id' => (int) $row['review_id'],
             'rating' => (int) $row['rating'],
             'review_text' => trim((string) ($row['review_text'] ?? '')),
-            'full_name' => $name !== '' ? $name : 'Reader',
+            // Never show account names on public reviews.
+            'full_name' => $readerLabel,
             'created_at' => (string) $row['created_at'],
         ];
     }

@@ -184,6 +184,9 @@
             '  </fieldset>' +
             '  <div class="story-quiz-feedback" hidden aria-live="polite"></div>' +
             '  <div class="story-quiz-actions">' +
+            '    <button type="button" class="btn btn-primary btn-sm story-quiz-retry-question" hidden style="display:none">' +
+            escapeHtml(tr('book.quiz_try_again', null, 'Try Again')) +
+            '</button>' +
             '    <button type="button" class="btn btn-primary btn-sm story-quiz-check" disabled>' +
             escapeHtml(tr('book.quiz_check', null, 'Check Answer')) +
             '</button>' +
@@ -194,6 +197,7 @@
         state.answered = false;
 
         var checkBtn = $('.story-quiz-check', state.mountTarget);
+        var retryBtn = $('.story-quiz-retry-question', state.mountTarget);
         var feedbackEl = $('.story-quiz-feedback', state.mountTarget);
         var choices = state.mountTarget.querySelectorAll('.story-quiz-choice');
 
@@ -204,6 +208,27 @@
                 }
                 checkBtn.disabled = !$('input:checked', state.mountTarget);
             });
+        });
+
+        retryBtn.addEventListener('click', function () {
+            state.answered = false;
+            choices.forEach(function (label) {
+                label.classList.remove('is-selected', 'is-correct', 'is-incorrect');
+                label.style.pointerEvents = '';
+                var input = $('input', label);
+                if (input) {
+                    input.disabled = false;
+                    input.checked = false;
+                }
+            });
+            feedbackEl.hidden = true;
+            feedbackEl.innerHTML = '';
+            feedbackEl.className = 'story-quiz-feedback';
+            retryBtn.hidden = true;
+            retryBtn.style.display = 'none';
+            checkBtn.className = 'btn btn-primary btn-sm story-quiz-check';
+            checkBtn.textContent = tr('book.quiz_check', null, 'Check Answer');
+            checkBtn.disabled = true;
         });
 
         checkBtn.addEventListener('click', function () {
@@ -249,8 +274,13 @@
                 ? '<strong>' +
                   escapeHtml(tr('book.quiz_great', null, 'Great job!')) +
                   '</strong> <span class="story-quiz-tick" aria-hidden="true">✓</span>'
-                : '<strong>' + escapeHtml(tr('book.quiz_nice_try', null, 'Nice try! Keep going.')) + '</strong>';
+                : '<strong>' + escapeHtml(tr('book.quiz_nice_try', null, 'Nice try! Give it another try.')) + '</strong>';
 
+            retryBtn.hidden = isCorrect;
+            retryBtn.style.display = isCorrect ? 'none' : '';
+            checkBtn.className = isCorrect
+                ? 'btn btn-primary btn-sm story-quiz-check'
+                : 'btn btn-outline btn-sm story-quiz-check';
             checkBtn.textContent =
                 state.currentIndex + 1 >= state.questions.length
                     ? tr('book.quiz_see_results', null, 'See Results')

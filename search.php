@@ -61,10 +61,18 @@ if (!$searchLocked) {
                 $sql .= ' AND c.category_name = ?';
                 $params[] = $topicFilter;
             }
-            $sql .= '
+            $orderBySql = 'b.created_at ASC, b.book_id ASC';
+            if ($topicFilter !== '' && function_exists('topic_story_order_ids')) {
+                $topicOrderIds = array_values(array_filter(array_map('intval', topic_story_order_ids($topicFilter))));
+                if ($topicOrderIds !== []) {
+                    $idList = implode(',', $topicOrderIds);
+                    $orderBySql = "CASE WHEN b.book_id IN ({$idList}) THEN 0 ELSE 1 END ASC, FIELD(b.book_id, {$idList}) ASC, b.created_at ASC, b.book_id ASC";
+                }
+            }
+            $sql .= "
                 GROUP BY b.book_id
-                ORDER BY b.created_at ASC, b.book_id ASC
-            ';
+                ORDER BY {$orderBySql}
+            ";
             $stmt = stories_connect()->prepare($sql);
             $stmt->execute($params);
             $books = $stmt->fetchAll();

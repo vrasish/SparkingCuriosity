@@ -559,6 +559,70 @@ function home_top_pick_story_ids(): array
     return [75, 44, 71];
 }
 
+/**
+ * Curated display order for stories within a topic category.
+ * Listed IDs appear first in this exact order; any additional stories in the
+ * category appear afterward ordered by created_at ASC, book_id ASC.
+ *
+ * @return list<int>
+ */
+function topic_story_order_ids(string $topic): array
+{
+    $orders = [
+        'Plants' => [
+            40, // The Seed That Slept Underground
+            46, // The Plant With Many Jobs
+            45, // The Tree That Made Its Own Lunch
+            54, // The Stem That Carried a River
+            52, // The Flower That Sent a Message
+            55, // The Forest That Stayed Green
+            56, // The Trees That Let Go
+            57, // The Plants That Saved Every Drop
+            58, // The Plants That Ate Lunch
+            89, // The Forest Mystery
+            92, // The Forest Team
+            53, // The Web in the Meadow
+        ],
+        'Animals' => [
+            75, // The Mystery of the Sunny Stone
+            76, // The Mystery of Day and Night Animals
+            77, // The Backbone Clue
+            78, // The Pond Puzzle
+            79, // The Butterfly Garden Clue
+            81, // The Feather Trail
+            84, // The Scaly Trail
+            83, // The Six Leg Secret
+            80, // The Cozy Cave Clue
+            82, // The Hidden Color Clue
+        ],
+        'Earth Science' => [
+            50, // The Earth with Hidden Layers
+            49, // The Raindrop That Took a Trip
+            44, // The Cloud That Came Down
+            51, // The Mountain That Rumbled
+            88, // The Wind That Came and Went
+            87, // The Air that Loved to Climb
+            43, // The Sky That Started Spinning
+            95, // The Treasure That Never Runs Out
+            47, // The Creatures of the Midnight Sea
+            93, // The River That Couldn't Smile
+            86, // The Dancing Lights in the Sky
+        ],
+        'Human Body' => [
+            59, // The Body's Hidden Frame
+            60, // The Breath That Took a Journey
+            63, // The Food Tunnel Adventure
+            62, // The River Inside You
+            5,  // The Message in the Blood Drop
+            48, // The Control Room Inside Your Head
+            64, // The Body's Tiny Defense System
+            61, // The Message Highway Inside You
+        ],
+    ];
+
+    return $orders[$topic] ?? [];
+}
+
 /** @return list<array<string, mixed>> */
 function home_fetch_books_by_ids(PDO $pdo, array $bookIds): array
 {

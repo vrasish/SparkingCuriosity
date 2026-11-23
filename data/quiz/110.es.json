@@ -1,0 +1,67 @@
+{
+    "book_id": 110,
+    "title": "El maravilloso mundo de la presión del agua",
+    "intro": "Este cuestionario revisa lo que aprendiste sobre fluidos y las leyes de la presión en los líquidos.",
+    "questions": [
+        {
+            "id": 1,
+            "prompt": "¿Qué es un fluido?",
+            "choices": [
+                "Una sustancia que puede fluir",
+                "Una sustancia que siempre es sólida",
+                "Una sustancia que no tiene presión",
+                "Una sustancia que no puede cambiar de forma"
+            ],
+            "correct_index": 0,
+            "explanation": "Un fluido es una sustancia que puede fluir. Tanto los líquidos como los gases son fluidos."
+        },
+        {
+            "id": 2,
+            "prompt": "En un mismo punto de un líquido en reposo, ¿cómo actúa la presión?",
+            "choices": [
+                "Solo hacia abajo",
+                "Solo hacia arriba",
+                "Por igual en todas las direcciones",
+                "Solo hacia los lados"
+            ],
+            "correct_index": 2,
+            "explanation": "En un mismo punto de un líquido en reposo, la presión es igual en todas las direcciones."
+        },
+        {
+            "id": 3,
+            "prompt": "¿Qué ocurre con la presión de un líquido cuando aumenta la profundidad?",
+            "choices": [
+                "Disminuye",
+                "Aumenta",
+                "Se mantiene igual",
+                "Se vuelve cero"
+            ],
+            "correct_index": 1,
+            "explanation": "La presión de un líquido aumenta con la profundidad. Cuanto más bajas, mayor es la presión."
+        },
+        {
+            "id": 4,
+            "prompt": "¿Qué fórmula se usa para calcular la presión debida a una columna de líquido?",
+            "choices": [
+                "P = F × A",
+                "P = dgh",
+                "P = m ÷ g",
+                "P = A ÷ F"
+            ],
+            "correct_index": 1,
+            "explanation": "La presión debida a una columna de líquido es P = dgh (densidad × g × profundidad)."
+        },
+        {
+            "id": 5,
+            "prompt": "¿Qué ocurre con el mismo líquido en recipientes abiertos y conectados de distintas formas?",
+            "choices": [
+                "Se estabiliza a distintas alturas",
+                "Alcanza el mismo nivel",
+                "Solo fluye hacia el recipiente más ancho",
+                "No produce presión"
+            ],
+            "correct_index": 1,
+            "explanation": "En vasos comunicantes, el mismo líquido alcanza el mismo nivel."
+        }
+    ]
+}
