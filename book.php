@@ -135,10 +135,15 @@ $bookOwned = $book && cart_enabled() && is_book_purchased($bookId) && !is_book_f
 $ratingSummary = $book ? get_book_rating_summary($pdo, $bookId) : null;
 $bookReviews = $book ? get_book_reviews($pdo, $bookId) : [];
 $userReview = null;
+$currentUserName = is_logged_in() ? trim((string) (current_user()['full_name'] ?? '')) : '';
 if ($book && is_logged_in()) {
     $userReview = get_user_book_review($pdo, $bookId, (int) current_user()['user_id']);
 } elseif ($book && !$bookLocked && !$preview) {
     $userReview = get_visitor_book_review($pdo, $bookId, review_visitor_token());
+}
+$existingReviewerName = trim((string) ($userReview['reviewer_name'] ?? ''));
+if ($existingReviewerName === '') {
+    $existingReviewerName = $currentUserName;
 }
 $canSubmitReview = $book && !$preview && !$bookLocked;
 $reviewSaved = isset($_GET['review_saved']);
@@ -151,7 +156,8 @@ if ($showStoryRating) {
         . ' data-book-id="' . $bookId . '"'
         . ' data-rating-api="' . e(app_api_url('review-api.php')) . '"'
         . ' data-can-submit="' . ($canSubmitReview ? '1' : '0') . '"'
-        . ' data-existing-rating="' . (int) ($userReview['rating'] ?? 0) . '"';
+        . ' data-existing-rating="' . (int) ($userReview['rating'] ?? 0) . '"'
+        . ' data-reviewer-name="' . e($existingReviewerName) . '"';
 }
 
 $recommendedBooks = [];
@@ -356,7 +362,7 @@ $quizApiUrl = app_api_url('quiz-api.php') . ($contentLang === 'es' ? '?lang=es' 
                 <div class="alert alert-error"><?= e(t('book.review_purchase_first')) ?></div>
             <?php endif; ?>
 
-            <?php render_review_form($bookId, $userReview, $canSubmitReview); ?>
+            <?php render_review_form($bookId, $userReview, $canSubmitReview, is_logged_in(), $existingReviewerName); ?>
             <?php render_reviews_list($bookReviews); ?>
         <?php endif; ?>
 

@@ -8,10 +8,33 @@
         apiUrl: '',
         canSubmit: false,
         existingRating: 0,
+        reviewerName: '',
         promptVisible: false,
         submitting: false,
         selectedRating: 0,
     };
+
+    function getSavedName() {
+        if (state.reviewerName) {
+            return state.reviewerName;
+        }
+        try {
+            return (global.localStorage && global.localStorage.getItem('scifables_reviewer_name')) || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function persistName(name) {
+        state.reviewerName = name;
+        try {
+            if (global.localStorage && name) {
+                global.localStorage.setItem('scifables_reviewer_name', name);
+            }
+        } catch (e) {
+            // Ignore storage errors
+        }
+    }
 
     function escapeHtml(text) {
         var div = document.createElement('div');
@@ -43,6 +66,7 @@
         state.promptEl.hidden = true;
         state.promptEl.setAttribute('role', 'region');
         state.promptEl.setAttribute('aria-label', tr('book.rate_story', null, 'Rate this story'));
+        var initialName = getSavedName();
         state.promptEl.innerHTML =
             '<div class="story-rating-prompt-card">' +
             '  <h3 class="story-rating-prompt-title">' +
@@ -51,11 +75,73 @@
             '  <p class="story-rating-prompt-lead">' +
             escapeHtml(tr('book.rate_story_lead', null, 'Tap a star to rate it.')) +
             '</p>' +
+            '  <div class="story-rating-name-wrap">' +
+            '    <input type="text" class="form-control story-rating-name-input" maxlength="100" autocomplete="name" aria-label="' +
+            escapeHtml(tr('book.review_name_label', null, 'Your name (required)')) +
+            '" placeholder="' +
+            escapeHtml(tr('book.review_name_placeholder', null, 'Enter your name')) +
+            '" value="' +
+            escapeHtml(initialName) +
+            '">' +
+            '  </div>' +
             '  <div class="story-rating-stars-input" role="radiogroup" aria-label="' +
             escapeHtml(tr('book.rating_aria', null, 'Story rating')) +
             '"></div>' +
+            '  <div class="story-rating-save-wrap" hidden style="display:none">' +
+            '    <button type="button" class="btn btn-primary btn-sm story-rating-save-btn">' +
+            escapeHtml(tr('book.rating_save_btn', null, 'Save Rating')) +
+            '</button>' +
+            '  </div>' +
             '  <p class="story-rating-prompt-message" hidden aria-live="polite"></p>' +
             '</div>';
+
+        var nameInput = state.promptEl.querySelector('.story-rating-name-input');
+        var saveWrap = state.promptEl.querySelector('.story-rating-save-wrap');
+        var saveBtn = state.promptEl.querySelector('.story-rating-save-btn');
+
+        function handleSaveAttempt(rating) {
+            if (rating <= 0) {
+                return;
+            }
+            var enteredName = nameInput ? nameInput.value.trim() : '';
+            if (!enteredName) {
+                state.selectedRating = rating;
+                paintStars(rating, false);
+                if (saveWrap) {
+                    saveWrap.hidden = false;
+                    saveWrap.style.display = '';
+                }
+                setMessage(
+                    tr('book.review_name_required', null, 'Please enter your name to save your rating.'),
+                    true
+                );
+                if (nameInput) {
+                    nameInput.focus();
+                }
+                return;
+            }
+            if (saveWrap) {
+                saveWrap.hidden = true;
+                saveWrap.style.display = 'none';
+            }
+            persistName(enteredName);
+            submitRating(rating, enteredName);
+        }
+
+        if (nameInput) {
+            nameInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' && state.selectedRating > 0) {
+                    event.preventDefault();
+                    handleSaveAttempt(state.selectedRating);
+                }
+            });
+        }
+
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function () {
+                handleSaveAttempt(state.selectedRating);
+            });
+        }
 
         var starsWrap = state.promptEl.querySelector('.story-rating-stars-input');
         for (var i = 1; i <= 5; i += 1) {
@@ -68,7 +154,7 @@
             btn.addEventListener('click', function (event) {
                 var rating = parseInt(event.currentTarget.getAttribute('data-rating') || '0', 10);
                 if (rating > 0) {
-                    submitRating(rating);
+                    handleSaveAttempt(rating);
                 }
             });
             btn.addEventListener('mouseenter', function (event) {
@@ -201,10 +287,17 @@
             '</span></p>';
     }
 
-    function syncReviewForm(rating) {
+    function syncReviewForm(rating, authorName) {
         var form = document.querySelector('.review-form');
         if (!form) {
             return;
+        }
+
+        if (authorName) {
+            var nameField = form.querySelector('input[name="reviewer_name"]');
+            if (nameField) {
+                nameField.value = authorName;
+            }
         }
 
         var input = form.querySelector('input[name="rating"][value="' + rating + '"]');
@@ -222,7 +315,7 @@
         }
     }
 
-    function updateReviewsList(rating, wasUpdate) {
+    function updateReviewsList(rating, wasUpdate, authorName) {
         var section = document.getElementById('reviews');
         if (!section) {
             return;
@@ -240,13 +333,19 @@
             section.appendChild(list);
         }
 
+        var displayAuthor =
+            (authorName && String(authorName).trim()) ||
+            tr('book.review_author_anonymous', null, 'Reader');
+
         var itemHtml =
             '<li class="review-item" data-own-rating="1">' +
             '<div class="review-item-head">' +
             '<span class="review-item-stars">' +
             starsHtml(rating) +
             '</span>' +
-            '<span class="review-item-author">Reader</span>' +
+            '<span class="review-item-author">' +
+            escapeHtml(displayAuthor) +
+            '</span>' +
             '</div>' +
             '<p class="review-item-text review-item-text-muted"><em>' +
             escapeHtml(tr('book.rated_only', null, 'Rated without a written review.')) +
@@ -263,8 +362,12 @@
             var first = list.querySelector('.review-item');
             if (first) {
                 var starsWrap = first.querySelector('.review-item-stars');
+                var authorEl = first.querySelector('.review-item-author');
                 if (starsWrap) {
                     starsWrap.innerHTML = starsHtml(rating);
+                    if (authorEl) {
+                        authorEl.textContent = displayAuthor;
+                    }
                     first.setAttribute('data-own-rating', '1');
                     return;
                 }
@@ -274,7 +377,7 @@
         list.insertAdjacentHTML('afterbegin', itemHtml);
     }
 
-    function submitRating(rating) {
+    function submitRating(rating, reviewerName) {
         if (!state.canSubmit || state.submitting || rating < 1 || rating > 5) {
             return;
         }
@@ -295,6 +398,7 @@
             body: JSON.stringify({
                 book_id: state.bookId,
                 rating: rating,
+                reviewer_name: reviewerName || '',
             }),
         })
             .then(function (response) {
@@ -318,11 +422,15 @@
                     );
                 }
 
+                var savedAuthor = data.author_name || reviewerName || '';
+                if (savedAuthor) {
+                    persistName(savedAuthor);
+                }
                 state.existingRating = rating;
                 setMessage(data.message || tr('book.rating_thanks', null, 'Thank you for rating this story!'));
                 updateBookPageRating(data.summary);
-                updateReviewsList(rating, wasUpdate);
-                syncReviewForm(rating);
+                updateReviewsList(rating, wasUpdate, savedAuthor);
+                syncReviewForm(rating, savedAuthor);
 
                 if (state.container) {
                     state.container.setAttribute('data-existing-rating', String(rating));
@@ -414,6 +522,7 @@
         state.apiUrl = container.getAttribute('data-rating-api') || '';
         state.canSubmit = container.getAttribute('data-can-submit') === '1';
         state.existingRating = parseInt(container.getAttribute('data-existing-rating') || '0', 10);
+        state.reviewerName = (container.getAttribute('data-reviewer-name') || '').trim();
 
         if (!state.bookId || !state.apiUrl) {
             return;

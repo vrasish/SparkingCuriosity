@@ -4846,6 +4846,26 @@ tr:hover td {
     font-size: var(--text-base);
 }
 
+.story-rating-name-wrap {
+    margin: 0 auto 12px;
+    max-width: 260px;
+}
+
+.story-rating-name-input {
+    width: 100%;
+    text-align: center;
+    font-size: var(--text-sm);
+    padding: 8px 12px;
+}
+
+.story-rating-save-wrap {
+    margin-top: 10px;
+}
+
+.story-rating-save-wrap[hidden] {
+    display: none;
+}
+
 .story-rating-stars-input {
     display: flex;
     justify-content: center;

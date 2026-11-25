@@ -17,6 +17,7 @@ function ensure_book_reviews_schema(PDO $pdo): void
             book_id INT NOT NULL,
             user_id INT NULL,
             visitor_token VARCHAR(64) NULL,
+            reviewer_name VARCHAR(100) NULL,
             rating TINYINT NOT NULL,
             review_text TEXT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -27,13 +28,13 @@ function ensure_book_reviews_schema(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
 
-    // Older installs may lack visitor_token / nullable user_id.
+    // Older installs may lack visitor_token / reviewer_name / nullable user_id.
     $colStmt = $pdo->query("
         SELECT COLUMN_NAME, IS_NULLABLE
         FROM INFORMATION_SCHEMA.COLUMNS
         WHERE TABLE_SCHEMA = DATABASE()
           AND TABLE_NAME = 'book_reviews'
-          AND COLUMN_NAME IN ('user_id', 'visitor_token')
+          AND COLUMN_NAME IN ('user_id', 'visitor_token', 'reviewer_name')
     ");
     $columns = [];
     foreach ($colStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
@@ -42,6 +43,9 @@ function ensure_book_reviews_schema(PDO $pdo): void
 
     if (!isset($columns['visitor_token'])) {
         $pdo->exec('ALTER TABLE book_reviews ADD COLUMN visitor_token VARCHAR(64) NULL AFTER user_id');
+    }
+    if (!isset($columns['reviewer_name'])) {
+        $pdo->exec('ALTER TABLE book_reviews ADD COLUMN reviewer_name VARCHAR(100) NULL AFTER visitor_token');
     }
     if (isset($columns['user_id']) && strtoupper($columns['user_id']) === 'NO') {
         $pdo->exec('ALTER TABLE book_reviews MODIFY user_id INT NULL');
@@ -156,7 +160,7 @@ function get_book_reviews(PDO $pdo, int $bookId, int $limit = 50): array
     ensure_book_reviews_schema($pdo);
 
     $stmt = $pdo->prepare("
-        SELECT r.review_id, r.rating, r.review_text, r.created_at, u.full_name
+        SELECT r.review_id, r.rating, r.review_text, r.reviewer_name, r.created_at, u.full_name
         FROM book_reviews r
         LEFT JOIN users u ON u.user_id = r.user_id
         WHERE r.book_id = ?
@@ -167,15 +171,17 @@ function get_book_reviews(PDO $pdo, int $bookId, int $limit = 50): array
     $stmt->bindValue(2, max(1, $limit), PDO::PARAM_INT);
     $stmt->execute();
 
-    $readerLabel = function_exists('t') ? t('book.review_author_anonymous') : 'Reader';
     $reviews = [];
     foreach ($stmt->fetchAll() as $row) {
+        $name = trim((string) ($row['reviewer_name'] ?? ''));
+        if ($name === '') {
+            $name = trim((string) ($row['full_name'] ?? ''));
+        }
         $reviews[] = [
             'review_id' => (int) $row['review_id'],
             'rating' => (int) $row['rating'],
             'review_text' => trim((string) ($row['review_text'] ?? '')),
-            // Never show account names on public reviews.
-            'full_name' => $readerLabel,
+            'full_name' => $name,
             'created_at' => (string) $row['created_at'],
         ];
     }
@@ -183,7 +189,7 @@ function get_book_reviews(PDO $pdo, int $bookId, int $limit = 50): array
     return $reviews;
 }
 
-/** @return array{review_id: int, rating: int, review_text: string}|null */
+/** @return array{review_id: int, rating: int, review_text: string, reviewer_name: string}|null */
 function get_user_book_review(PDO $pdo, int $bookId, int $userId): ?array
 {
     if ($bookId <= 0 || $userId <= 0) {
@@ -193,7 +199,7 @@ function get_user_book_review(PDO $pdo, int $bookId, int $userId): ?array
     ensure_book_reviews_schema($pdo);
 
     $stmt = $pdo->prepare('
-        SELECT review_id, rating, review_text
+        SELECT review_id, rating, review_text, reviewer_name
         FROM book_reviews
         WHERE book_id = ? AND user_id = ?
         LIMIT 1
@@ -209,10 +215,11 @@ function get_user_book_review(PDO $pdo, int $bookId, int $userId): ?array
         'review_id' => (int) $row['review_id'],
         'rating' => (int) $row['rating'],
         'review_text' => trim((string) ($row['review_text'] ?? '')),
+        'reviewer_name' => trim((string) ($row['reviewer_name'] ?? '')),
     ];
 }
 
-/** @return array{review_id: int, rating: int, review_text: string}|null */
+/** @return array{review_id: int, rating: int, review_text: string, reviewer_name: string}|null */
 function get_visitor_book_review(PDO $pdo, int $bookId, string $visitorToken): ?array
 {
     $visitorToken = trim($visitorToken);
@@ -223,7 +230,7 @@ function get_visitor_book_review(PDO $pdo, int $bookId, string $visitorToken): ?
     ensure_book_reviews_schema($pdo);
 
     $stmt = $pdo->prepare('
-        SELECT review_id, rating, review_text
+        SELECT review_id, rating, review_text, reviewer_name
         FROM book_reviews
         WHERE book_id = ? AND visitor_token = ?
         LIMIT 1
@@ -239,17 +246,19 @@ function get_visitor_book_review(PDO $pdo, int $bookId, string $visitorToken): ?
         'review_id' => (int) $row['review_id'],
         'rating' => (int) $row['rating'],
         'review_text' => trim((string) ($row['review_text'] ?? '')),
+        'reviewer_name' => trim((string) ($row['reviewer_name'] ?? '')),
     ];
 }
 
-/** @return array{ok: bool, error: string} */
+/** @return array{ok: bool, error: string, author_name?: string} */
 function save_book_review(
     PDO $pdo,
     int $bookId,
     ?int $userId,
     int $rating,
     string $reviewText,
-    string $visitorToken = ''
+    string $visitorToken = '',
+    string $reviewerName = ''
 ): array {
     if ($bookId <= 0) {
         return ['ok' => false, 'error' => 'Invalid story.'];
@@ -264,6 +273,11 @@ function save_book_review(
         return ['ok' => false, 'error' => 'Written review must be 2000 characters or less.'];
     }
 
+    $reviewerName = trim($reviewerName);
+    if (mb_strlen($reviewerName) > 100) {
+        $reviewerName = mb_substr($reviewerName, 0, 100);
+    }
+
     $userId = $userId !== null && $userId > 0 ? $userId : null;
     $visitorToken = trim($visitorToken);
     if ($userId === null && $visitorToken === '') {
@@ -272,11 +286,25 @@ function save_book_review(
 
     ensure_book_reviews_schema($pdo);
 
+    if ($userId !== null && $reviewerName === '') {
+        $nameStmt = $pdo->prepare('SELECT full_name FROM users WHERE user_id = ? LIMIT 1');
+        $nameStmt->execute([$userId]);
+        $reviewerName = trim((string) ($nameStmt->fetchColumn() ?: ''));
+    }
+
+    if ($reviewerName === '') {
+        $nameErr = function_exists('t')
+            ? t('book.review_name_required')
+            : 'Please enter your name to save your rating.';
+        return ['ok' => false, 'error' => $nameErr];
+    }
+
     if ($userId !== null) {
         $stmt = $pdo->prepare('
-            INSERT INTO book_reviews (book_id, user_id, visitor_token, rating, review_text)
-            VALUES (?, ?, NULL, ?, ?)
+            INSERT INTO book_reviews (book_id, user_id, visitor_token, reviewer_name, rating, review_text)
+            VALUES (?, ?, NULL, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
+                reviewer_name = VALUES(reviewer_name),
                 rating = VALUES(rating),
                 review_text = VALUES(review_text),
                 updated_at = CURRENT_TIMESTAMP
@@ -284,14 +312,16 @@ function save_book_review(
         $stmt->execute([
             $bookId,
             $userId,
+            $reviewerName,
             $rating,
             $reviewText !== '' ? $reviewText : null,
         ]);
     } else {
         $stmt = $pdo->prepare('
-            INSERT INTO book_reviews (book_id, user_id, visitor_token, rating, review_text)
-            VALUES (?, NULL, ?, ?, ?)
+            INSERT INTO book_reviews (book_id, user_id, visitor_token, reviewer_name, rating, review_text)
+            VALUES (?, NULL, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
+                reviewer_name = VALUES(reviewer_name),
                 rating = VALUES(rating),
                 review_text = VALUES(review_text),
                 updated_at = CURRENT_TIMESTAMP
@@ -299,6 +329,7 @@ function save_book_review(
         $stmt->execute([
             $bookId,
             $visitorToken,
+            $reviewerName,
             $rating,
             $reviewText !== '' ? $reviewText : null,
         ]);
@@ -307,7 +338,7 @@ function save_book_review(
     require_once __DIR__ . '/cache-lib.php';
     stories_page_cache_clear();
 
-    return ['ok' => true, 'error' => ''];
+    return ['ok' => true, 'error' => '', 'author_name' => $reviewerName];
 }
 
 function render_stars_html(int $rating, bool $filled = true): string
@@ -379,7 +410,7 @@ function render_book_rating_summary(?array $summary): void
     echo '</div>';
 }
 
-function render_review_form(int $bookId, ?array $userReview, bool $canSubmit, bool $isLoggedIn = true): void
+function render_review_form(int $bookId, ?array $userReview, bool $canSubmit, bool $isLoggedIn = true, string $defaultName = ''): void
 {
     echo '<section class="book-reviews-form panel-section">';
     echo '<h2 class="section-subtitle">' . e(function_exists('t') ? t('book.rate_story') : 'Rate this story') . '</h2>';
@@ -392,10 +423,17 @@ function render_review_form(int $bookId, ?array $userReview, bool $canSubmit, bo
 
     $currentRating = $userReview['rating'] ?? 0;
     $currentText = $userReview['review_text'] ?? '';
+    $currentName = trim((string) ($userReview['reviewer_name'] ?? ''));
+    if ($currentName === '') {
+        $currentName = trim($defaultName);
+    }
 
     echo '<form method="post" action="' . e(app_url('review-submit.php')) . '" class="review-form">';
     echo '<input type="hidden" name="book_id" value="' . $bookId . '">';
     echo '<input type="hidden" name="redirect" value="' . e(app_url('book.php?id=' . $bookId . '#reviews')) . '">';
+
+    echo '<label for="reviewer_name" class="form-label">' . e(function_exists('t') ? t('book.review_name_label') : 'Your name (required)') . '</label>';
+    echo '<input type="text" id="reviewer_name" name="reviewer_name" class="form-control" maxlength="100" required autocomplete="name" placeholder="' . e(function_exists('t') ? t('book.review_name_placeholder') : 'Enter your name') . '" value="' . e($currentName) . '">';
 
     echo '<fieldset class="star-rating-fieldset">';
     echo '<legend>' . e(function_exists('t') ? t('book.rating_required') : 'Your rating (required)') . '</legend>';
@@ -439,7 +477,9 @@ function render_reviews_list(array $reviews): void
         echo '<li class="review-item">';
         echo '<div class="review-item-head">';
         echo '<span class="review-item-stars">' . render_stars_html((int) $review['rating']) . '</span>';
-        echo '<span class="review-item-author">' . e($review['full_name']) . '</span>';
+        if ($review['full_name'] !== '') {
+            echo '<span class="review-item-author">' . e($review['full_name']) . '</span>';
+        }
         echo '</div>';
         if ($review['review_text'] !== '') {
             echo '<p class="review-item-text">' . nl2br(e($review['review_text'])) . '</p>';
