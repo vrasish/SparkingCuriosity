@@ -457,6 +457,73 @@ function format_story_description_html(string $description, int $wordsPerLine = 
     return format_text_word_break_html($description, $wordsPerLine);
 }
 
+/**
+ * Curated difficulty level for stories ('Basic', 'Intermediate', 'Advanced', or null).
+ * Supports per-book overrides and per-category defaults.
+ */
+function story_level_for_book(?string $categories, int $bookId = 0): ?string
+{
+    $bookLevels = [
+        // Physical Science — Basic (The Matter Mystery through Speed and Velocity)
+        66 => 'Basic', // The Matter Mystery
+        67 => 'Basic', // The Day Water Changed Its Mind
+        68 => 'Basic', // The Water That Wouldn't Stay Still
+        69 => 'Basic', // The Mystery of the Heavy Little Cube
+        70 => 'Basic', // The Ship That Wouldn't Sink
+        71 => 'Basic', // The Mystery of Heat and Temperature
+        72 => 'Basic', // The Heat That Traveled Three Ways
+        73 => 'Basic', // The Backpack That Felt Lighter
+        74 => 'Basic', // The Energy That Made Everything Happen
+        96 => 'Basic', // The Race Around the Park: Speed and Velocity
+        // Physical Science — Intermediate (Force through Friction in Action)
+        105 => 'Intermediate', // The Push-and-Pull Adventure
+        107 => 'Intermediate', // The Tug-of-War Mystery
+        108 => 'Intermediate', // The Secret of the Snowy Mountain
+        109 => 'Intermediate', // The Mystery of Sharp Edges and Wide Tracks
+        110 => 'Intermediate', // The Amazing World of Water Pressure
+        111 => 'Intermediate', // The Invisible Push of Air
+        112 => 'Intermediate', // Friction in Action
+        // Plants — explicit Basic entries for newly added stories
+        113 => 'Basic', // A Home for Every Living Thing
+    ];
+    if ($bookId > 0 && isset($bookLevels[$bookId])) {
+        return $bookLevels[$bookId];
+    }
+
+    $categoryLevels = [
+        'Space' => 'Basic',
+        'Plants' => 'Basic',
+        'Animals' => 'Basic',
+        'Earth Science' => 'Basic',
+        'Human Body' => 'Basic',
+        'Microbes' => 'Basic',
+        'Chemistry' => 'Intermediate',
+    ];
+
+    if ($categories !== null && $categories !== '') {
+        foreach (array_map('trim', explode(',', $categories)) as $cat) {
+            if ($cat !== '' && isset($categoryLevels[$cat])) {
+                return $categoryLevels[$cat];
+            }
+        }
+    }
+
+    return null;
+}
+
+function story_level_label(string $level): string
+{
+    $key = 'story.level_' . strtolower(trim($level));
+    if (function_exists('t')) {
+        $translated = t($key);
+        if ($translated !== $key) {
+            return $translated;
+        }
+    }
+
+    return 'Level: ' . $level;
+}
+
 function render_topic_tags(?string $categories, ?string $storyTopic = null, ?int $bookId = null): void
 {
     render_story_card_bubbles($categories, $storyTopic, false, $bookId);
@@ -475,6 +542,7 @@ function render_story_card_bubbles(?string $categories, ?string $storyTopic = nu
     }
 
     $bookId = $bookId !== null ? (int) $bookId : 0;
+    $storyLevel = story_level_for_book($categories, $bookId);
     if ($bookId > 0 && !function_exists('is_quiz_completed_for_viewer') && is_file(__DIR__ . '/quiz-progress-lib.php')) {
         require_once __DIR__ . '/quiz-progress-lib.php';
     }
@@ -484,7 +552,7 @@ function render_story_card_bubbles(?string $categories, ?string $storyTopic = nu
         && function_exists('is_quiz_completed_for_viewer')
         && is_quiz_completed_for_viewer($bookId);
 
-    if ($categoryParts === [] && $storyTopic === '' && !$quizDone) {
+    if ($categoryParts === [] && $storyTopic === '' && $storyLevel === null && !$quizDone) {
         return;
     }
 
@@ -517,6 +585,15 @@ function render_story_card_bubbles(?string $categories, ?string $storyTopic = nu
         }
         $topicLabel = function_exists('story_topic_label') ? story_topic_label($storyTopic) : $storyTopic;
         echo '<span class="' . $tagClass . '">' . e($topicLabel) . '</span>';
+    }
+
+    if ($storyLevel !== null) {
+        $levelSlug = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $storyLevel) ?? 'basic');
+        $tagClass = 'topic-tag story-level-tag story-level-' . trim($levelSlug, '-');
+        if ($homeStyle) {
+            $tagClass = 'home-story-tag ' . $tagClass;
+        }
+        echo '<span class="' . $tagClass . '">' . e(story_level_label($storyLevel)) . '</span>';
     }
 
     if ($quizDone) {

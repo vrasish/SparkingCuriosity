@@ -1,0 +1,67 @@
+{
+    "book_id": 113,
+    "title": "A Home for Every Living Thing",
+    "intro": "This quiz checks what you learned about habitats and what living things need to survive.",
+    "questions": [
+        {
+            "id": 1,
+            "prompt": "What is a habitat?",
+            "choices": [
+                "A place where only animals find food",
+                "The natural place where an organism lives",
+                "A place where all animals live together",
+                "A shelter built only by humans"
+            ],
+            "correct_index": 1,
+            "explanation": "A habitat is the natural place where a plant or animal lives."
+        },
+        {
+            "id": 2,
+            "prompt": "What does a suitable habitat provide?",
+            "choices": [
+                "Only food and water",
+                "Food, water, and toys",
+                "Food, water, shelter, and conditions needed for survival",
+                "Shelter and sunlight only"
+            ],
+            "correct_index": 2,
+            "explanation": "A suitable habitat provides food, water, shelter, and the right temperature and weather conditions needed for survival."
+        },
+        {
+            "id": 3,
+            "prompt": "Which habitat is suitable for a rabbit?",
+            "choices": [
+                "A deep ocean",
+                "A pond underwater",
+                "An icy lake",
+                "A grassy land habitat"
+            ],
+            "correct_index": 3,
+            "explanation": "Rabbits live mainly on land, so a grassy land habitat with shelter, food, and water suits them."
+        },
+        {
+            "id": 4,
+            "prompt": "Why does weather matter to living organisms?",
+            "choices": [
+                "Temperature and weather conditions affect where organisms can survive",
+                "All animals can survive in any temperature",
+                "Weather only affects plants",
+                "Rainfall does not affect habitats"
+            ],
+            "correct_index": 0,
+            "explanation": "Temperature, rainfall, and other weather conditions affect habitats—some organisms are suited to cold places while others need warmer places."
+        },
+        {
+            "id": 5,
+            "prompt": "Which organism and habitat pair is correct?",
+            "choices": [
+                "Whale — Desert",
+                "Cactus — Ocean",
+                "Arctic hare — Tundra",
+                "Squirrel — Pond"
+            ],
+            "correct_index": 2,
+            "explanation": "An arctic hare lives in the cold tundra habitat, while squirrels live in forests, cacti in deserts, and whales in oceans."
+        }
+    ]
+}
