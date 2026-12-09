@@ -52,11 +52,11 @@ function stories_cache_set(string $key, array $data): void
     );
 }
 
-function explore_cache_key(string $topicFilter, string $searchQuery): string
+function explore_cache_key(string $topicFilter, string $searchQuery, string $levelFilter = ''): string
 {
     $lang = function_exists('current_lang') ? current_lang() : 'en';
 
-    return 'explore-v4-' . $lang . '-' . md5($topicFilter . '|' . $searchQuery);
+    return 'explore-v5-' . $lang . '-' . md5($topicFilter . '|' . $searchQuery . '|' . $levelFilter);
 }
 
 /** @return list<string> */
@@ -128,9 +128,9 @@ function explore_books_filter_by_search(array $books, string $searchQuery): arra
 }
 
 /** @return array{books: list<array<string, mixed>>, ratings: array<int, array<string, mixed>>}|null */
-function explore_page_cache_get(string $topicFilter, string $searchQuery, int $ttlSeconds = 600): ?array
+function explore_page_cache_get(string $topicFilter, string $searchQuery, string $levelFilter = '', int $ttlSeconds = 600): ?array
 {
-    $cached = stories_cache_get(explore_cache_key($topicFilter, $searchQuery), $ttlSeconds);
+    $cached = stories_cache_get(explore_cache_key($topicFilter, $searchQuery, $levelFilter), $ttlSeconds);
     if ($cached === null || !isset($cached['books'], $cached['ratings']) || !is_array($cached['books']) || !is_array($cached['ratings'])) {
         return null;
     }
@@ -142,9 +142,9 @@ function explore_page_cache_get(string $topicFilter, string $searchQuery, int $t
 }
 
 /** @param list<array<string, mixed>> $books */
-function explore_page_cache_set(string $topicFilter, string $searchQuery, array $books, array $ratings): void
+function explore_page_cache_set(string $topicFilter, string $searchQuery, array $books, array $ratings, string $levelFilter = ''): void
 {
-    stories_cache_set(explore_cache_key($topicFilter, $searchQuery), [
+    stories_cache_set(explore_cache_key($topicFilter, $searchQuery, $levelFilter), [
         'books' => $books,
         'ratings' => $ratings,
     ]);

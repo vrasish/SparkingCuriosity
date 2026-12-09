@@ -1753,6 +1753,34 @@ h1, h2, h3, h4 {
     -webkit-overflow-scrolling: touch;
 }
 
+.explore-subtopic-chips {
+    margin-top: 10px;
+    gap: 8px;
+}
+
+.explore-subtopic-chip {
+    background: #ffffff;
+    color: var(--purple-dark);
+    border: 2px solid #ddd6fe;
+    box-shadow: none;
+}
+
+.explore-subtopic-chip:hover,
+.explore-subtopic-chip:focus-visible {
+    background: #f5f3ff;
+    border-color: var(--purple);
+    color: var(--purple-dark) !important;
+}
+
+.explore-subtopic-chip.active,
+.explore-subtopic-chip.active:hover,
+.explore-subtopic-chip.active:focus-visible {
+    background: #4f46e5;
+    border-color: #4338ca;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+}
+
 .explore-results-meta {
     margin: 0;
     font-size: var(--text-base);
@@ -4109,13 +4137,16 @@ tr:hover td {
 }
 
 .home-topic-grid {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-evenly;
+    align-items: stretch;
     gap: 5px;
 }
 
 .home-topic-tile {
     display: flex;
+    flex: 1 1 0;
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -4125,6 +4156,7 @@ tr:hover td {
     text-decoration: none;
     font-weight: 800;
     font-size: clamp(0.72rem, 0.95vw, 0.92rem);
+    min-width: 0;
     min-height: 0;
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
@@ -4465,7 +4497,9 @@ tr:hover td {
 
 @media (max-width: 1100px) {
     .home-topic-grid {
+        display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        justify-content: center;
     }
 }
 
@@ -4519,7 +4553,9 @@ tr:hover td {
     }
 
     .home-topic-grid {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-content: center;
     }
 
     .home-story-grid {
@@ -5428,7 +5464,9 @@ tr:hover td {
     }
 
     .home-topic-grid {
+        display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        justify-content: center;
     }
 
     .story-grid-compact {
@@ -5488,7 +5526,9 @@ tr:hover td {
 
 @media (max-width: 640px) {
     .home-topic-grid {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-content: center;
     }
 
     .home-latest {

@@ -80,6 +80,7 @@ function pdf_compact_brand_book_ids(): array
         111, // The Invisible Push of Air
         112, // Friction in Action
         113, // A Home for Every Living Thing
+        114, // How Do Living Things Adapt?
     ];
 }
 

@@ -388,6 +388,7 @@ function topic_class(string $name): string
 {
     $map = [
         'Space' => 'topic-space',
+        'Space & Earth Science' => 'topic-space-earth',
         'Body' => 'topic-body',
         'Human Body' => 'topic-body',
         'Plants' => 'topic-plants',
@@ -404,6 +405,66 @@ function topic_class(string $name): string
         'Chemistry' => 'topic-chemistry',
     ];
     return $map[$name] ?? 'topic-default';
+}
+
+/** Combined browse group that contains Space + Earth Science. */
+function space_earth_topic_group_slug(): string
+{
+    return 'Space & Earth Science';
+}
+
+/** @return list<string> */
+function space_earth_topic_members(): array
+{
+    return ['Space', 'Earth Science'];
+}
+
+function is_space_earth_topic(string $topic): bool
+{
+    $topic = trim($topic);
+    return $topic === space_earth_topic_group_slug()
+        || in_array($topic, space_earth_topic_members(), true);
+}
+
+/**
+ * Category names used for SQL filtering.
+ * Combined Space & Earth Science expands to both member categories.
+ *
+ * @return list<string>
+ */
+function topic_filter_category_names(string $topic): array
+{
+    $topic = trim($topic);
+    if ($topic === '') {
+        return [];
+    }
+    if ($topic === space_earth_topic_group_slug()) {
+        return space_earth_topic_members();
+    }
+
+    return [$topic];
+}
+
+function physical_science_topic_slug(): string
+{
+    return 'Physical Science';
+}
+
+function is_physical_science_topic(string $topic): bool
+{
+    return trim($topic) === physical_science_topic_slug();
+}
+
+/** @return list<string> */
+function physical_science_level_options(): array
+{
+    return ['Basic', 'Intermediate'];
+}
+
+function normalize_story_level_filter(string $level): string
+{
+    $level = trim($level);
+    return in_array($level, physical_science_level_options(), true) ? $level : '';
 }
 
 function primary_category(?string $categories): string
@@ -483,8 +544,9 @@ function story_level_for_book(?string $categories, int $bookId = 0): ?string
         110 => 'Intermediate', // The Amazing World of Water Pressure
         111 => 'Intermediate', // The Invisible Push of Air
         112 => 'Intermediate', // Friction in Action
-        // Plants — explicit Basic entries for newly added stories
+        // Animals — explicit Basic entries for newly added stories
         113 => 'Basic', // A Home for Every Living Thing
+        114 => 'Basic', // How Do Living Things Adapt?
     ];
     if ($bookId > 0 && isset($bookLevels[$bookId])) {
         return $bookLevels[$bookId];
@@ -613,10 +675,9 @@ function render_story_card_bubbles(?string $categories, ?string $storyTopic = nu
 function home_topic_tiles(): array
 {
     return [
-        ['label' => 'Space', 'slug' => 'Space', 'icon' => '🪐', 'class' => 'topic-space'],
+        ['label' => 'Space & Earth Science', 'slug' => 'Space & Earth Science', 'icon' => '🌍', 'class' => 'topic-space-earth'],
         ['label' => 'Plants', 'slug' => 'Plants', 'icon' => '🌱', 'class' => 'topic-plants'],
         ['label' => 'Animals', 'slug' => 'Animals', 'icon' => '🐾', 'class' => 'topic-animals'],
-        ['label' => 'Earth Science', 'slug' => 'Earth Science', 'icon' => '🌍', 'class' => 'topic-earth-science'],
         ['label' => 'Human Body', 'slug' => 'Human Body', 'icon' => '🫀', 'class' => 'topic-body'],
         ['label' => 'Microbes', 'slug' => 'Microbes', 'icon' => '🦠', 'class' => 'topic-germs'],
         ['label' => 'Physical Science', 'slug' => 'Physical Science', 'icon' => '⚛️', 'class' => 'topic-physical-science'],
@@ -671,8 +732,31 @@ function topic_story_order_ids(string $topic): array
             83, // The Six Leg Secret
             80, // The Cozy Cave Clue
             82, // The Hidden Color Clue
+            113, // A Home for Every Living Thing
+            114, // How Do Living Things Adapt?
+        ],
+        'Space' => [
+            6,  // The Town That Forgot the Stars
+            41, // The Planetary Adventure
+            85, // The Day the Sun Disappeared
         ],
         'Earth Science' => [
+            50, // The Earth with Hidden Layers
+            49, // The Raindrop That Took a Trip
+            44, // The Cloud That Came Down
+            51, // The Mountain That Rumbled
+            88, // The Wind That Came and Went
+            87, // The Air that Loved to Climb
+            43, // The Sky That Started Spinning
+            95, // The Treasure That Never Runs Out
+            47, // The Creatures of the Midnight Sea
+            93, // The River That Couldn't Smile
+            86, // The Dancing Lights in the Sky
+        ],
+        'Space & Earth Science' => [
+            6,  // The Town That Forgot the Stars
+            41, // The Planetary Adventure
+            85, // The Day the Sun Disappeared
             50, // The Earth with Hidden Layers
             49, // The Raindrop That Took a Trip
             44, // The Cloud That Came Down

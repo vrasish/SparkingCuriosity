@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Import "A Home for Every Living Thing" into Plants.
+ * Import "A Home for Every Living Thing" into Animals.
  *
  *   php tools/import-home-for-every-living-thing.php
  *   php tools/import-home-for-every-living-thing.php --source="/path/to/file.pdf" --cover="/path/to/cover.jpg"
@@ -29,7 +29,7 @@ $coverSource = isset($options['cover'])
 
 $title = 'A Home for Every Living Thing';
 $author = 'Vaishnavi Renduchintala';
-$categoryName = 'Plants';
+$categoryName = 'Animals';
 $storyTopic = 'Habitats and Survival';
 $description = 'During a visit to a wildlife rescue center with caretaker Ms. Grace, Tara and Ben meet a rabbit in a grassy enclosure, ducks and fish in a pond, and explore how animals and plants depend on their natural homes. Along the way, they discover what makes a suitable habitat—food, water, shelter, and the right temperature and weather conditions for survival.';
 $scienceElement = 'A habitat is the natural place where a plant or animal lives. A suitable habitat provides food, water, shelter, and appropriate temperature, rainfall, and weather conditions needed for survival. Different organisms—from forest squirrels and desert cacti to pond fish, arctic hares, and ocean whales—are suited to different habitats.';

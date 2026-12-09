@@ -8,15 +8,26 @@ $topicAliases = [
     'Plants & Animals' => 'Plants',
     'Germs' => 'Microbes',
     'Body' => 'Human Body',
+    'Space and Earth Science' => 'Space & Earth Science',
 ];
 if (isset($topicAliases[$topicFilter])) {
     $topicFilter = $topicAliases[$topicFilter];
 }
 $searchQuery = trim((string) ($_GET['q'] ?? ''));
+$rawLevelFilter = trim((string) ($_GET['level'] ?? ''));
 
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/favorites-lib.php';
 require_once __DIR__ . '/classroom-lib.php';
+
+$topicCategoryNames = topic_filter_category_names($topicFilter);
+$isSpaceEarthGroup = is_space_earth_topic($topicFilter);
+$spaceEarthGroupSlug = space_earth_topic_group_slug();
+$spaceEarthMembers = space_earth_topic_members();
+$isPhysicalScienceTopic = is_physical_science_topic($topicFilter);
+$levelFilter = $isPhysicalScienceTopic ? normalize_story_level_filter($rawLevelFilter) : '';
+$physicalLevelOptions = physical_science_level_options();
+$activeParentTopic = $isSpaceEarthGroup ? $spaceEarthGroupSlug : $topicFilter;
 
 $classroomContext = classroom_current(stories_connect());
 // Search is open to kids without signup; login remains available at /login for teachers.
@@ -26,7 +37,7 @@ $dbError = null;
 $ratingSummaries = [];
 
 if (!$searchLocked) {
-    $pageCache = explore_page_cache_get($topicFilter, $searchQuery);
+    $pageCache = explore_page_cache_get($topicFilter, $searchQuery, $levelFilter);
     if ($pageCache !== null) {
         $books = $pageCache['books'];
         $ratingSummaries = $pageCache['ratings'];
@@ -57,9 +68,17 @@ if (!$searchLocked) {
                 WHERE b.status = 'approved'
             ";
             $params = [];
-            if ($topicFilter !== '') {
-                $sql .= ' AND c.category_name = ?';
-                $params[] = $topicFilter;
+            if ($topicCategoryNames !== []) {
+                if (count($topicCategoryNames) === 1) {
+                    $sql .= ' AND c.category_name = ?';
+                    $params[] = $topicCategoryNames[0];
+                } else {
+                    $placeholders = implode(',', array_fill(0, count($topicCategoryNames), '?'));
+                    $sql .= " AND c.category_name IN ({$placeholders})";
+                    foreach ($topicCategoryNames as $categoryName) {
+                        $params[] = $categoryName;
+                    }
+                }
             }
             $orderBySql = 'b.created_at ASC, b.book_id ASC';
             if ($topicFilter !== '' && function_exists('topic_story_order_ids')) {
@@ -77,6 +96,19 @@ if (!$searchLocked) {
             $stmt->execute($params);
             $books = $stmt->fetchAll();
 
+            if ($levelFilter !== '') {
+                $books = array_values(array_filter(
+                    $books,
+                    static function (array $book) use ($levelFilter): bool {
+                        $bookLevel = story_level_for_book(
+                            $book['categories'] ?? null,
+                            (int) ($book['book_id'] ?? 0)
+                        );
+                        return $bookLevel === $levelFilter;
+                    }
+                ));
+            }
+
             if ($searchQuery !== '') {
                 $books = explore_books_filter_by_search($books, $searchQuery);
             }
@@ -87,7 +119,7 @@ if (!$searchLocked) {
         }
 
         $ratingSummaries = get_book_rating_summaries(stories_connect(), array_column($books, 'book_id'));
-        explore_page_cache_set($topicFilter, $searchQuery, $books, $ratingSummaries);
+        explore_page_cache_set($topicFilter, $searchQuery, $books, $ratingSummaries, $levelFilter);
     }
 
     $books = filter_books_for_site_lang($books);
@@ -96,12 +128,18 @@ if (!$searchLocked) {
 cart_bootstrap();
 release_session_lock();
 
-$hasFilters = $topicFilter !== '' || $searchQuery !== '';
+$hasFilters = $topicFilter !== '' || $searchQuery !== '' || $levelFilter !== '';
 $topicTiles = home_topic_tiles();
 $searchRedirect = app_url('search.php' . ($hasFilters ? '?' . http_build_query(array_filter([
     'topic' => $topicFilter !== '' ? $topicFilter : null,
+    'level' => $levelFilter !== '' ? $levelFilter : null,
     'q' => $searchQuery !== '' ? $searchQuery : null,
 ])) : ''));
+$levelChipLabel = static function (string $level): string {
+    $key = 'search.level_' . strtolower($level);
+    $translated = t($key);
+    return $translated !== $key ? $translated : $level;
+};
 ?>
 <?php
 if ($dbError === 'The story library could not be loaded.') {
@@ -139,6 +177,9 @@ if ($dbError === 'The story library could not be loaded.') {
             <?php if ($topicFilter !== ''): ?>
                 <input type="hidden" name="topic" value="<?= e($topicFilter) ?>">
             <?php endif; ?>
+            <?php if ($levelFilter !== ''): ?>
+                <input type="hidden" name="level" value="<?= e($levelFilter) ?>">
+            <?php endif; ?>
             <label class="visually-hidden" for="story-search"><?= e(t('search.title')) ?></label>
             <input
                 type="search"
@@ -159,11 +200,12 @@ if ($dbError === 'The story library could not be loaded.') {
         <div class="filter-chips explore-topic-chips" aria-label="<?= e(t('search.browse_topics')) ?>">
             <?php foreach ($topicTiles as $tile): ?>
                 <?php
-                $isActive = $topicFilter === $tile['slug'];
-                $chipUrl = app_url('search.php?topic=' . rawurlencode($tile['slug']));
+                $isActive = $activeParentTopic === $tile['slug'];
+                $chipParams = ['topic' => $tile['slug']];
                 if ($searchQuery !== '') {
-                    $chipUrl = app_url('search.php?topic=' . rawurlencode($tile['slug']) . '&q=' . rawurlencode($searchQuery));
+                    $chipParams['q'] = $searchQuery;
                 }
+                $chipUrl = app_url('search.php?' . http_build_query($chipParams));
                 ?>
                 <a
                     href="<?= e($chipUrl) ?>"
@@ -172,9 +214,61 @@ if ($dbError === 'The story library could not be loaded.') {
             <?php endforeach; ?>
         </div>
 
+        <?php if ($isSpaceEarthGroup): ?>
+            <div class="filter-chips explore-subtopic-chips" aria-label="<?= e(t('search.choose_space_earth')) ?>">
+                <?php
+                $subTopics = array_merge([$spaceEarthGroupSlug], $spaceEarthMembers);
+                foreach ($subTopics as $subTopic):
+                    $isSubActive = $topicFilter === $subTopic;
+                    $subParams = ['topic' => $subTopic];
+                    if ($searchQuery !== '') {
+                        $subParams['q'] = $searchQuery;
+                    }
+                    $subUrl = app_url('search.php?' . http_build_query($subParams));
+                    $subLabel = $subTopic === $spaceEarthGroupSlug
+                        ? t('search.subtopic_all')
+                        : topic_label($subTopic);
+                    ?>
+                    <a
+                        href="<?= e($subUrl) ?>"
+                        class="filter-chip explore-subtopic-chip<?= $isSubActive ? ' active' : '' ?>"
+                    ><?= e($subLabel) ?></a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($isPhysicalScienceTopic): ?>
+            <div class="filter-chips explore-subtopic-chips" aria-label="<?= e(t('search.choose_physical_level')) ?>">
+                <?php foreach ($physicalLevelOptions as $levelOption):
+                    $isLevelActive = $levelFilter === $levelOption;
+                    $levelParams = ['topic' => physical_science_topic_slug(), 'level' => $levelOption];
+                    if ($searchQuery !== '') {
+                        $levelParams['q'] = $searchQuery;
+                    }
+                    $levelUrl = app_url('search.php?' . http_build_query($levelParams));
+                    ?>
+                    <a
+                        href="<?= e($levelUrl) ?>"
+                        class="filter-chip explore-subtopic-chip<?= $isLevelActive ? ' active' : '' ?>"
+                    ><?= e($levelChipLabel($levelOption)) ?></a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
         <?php if ($hasFilters): ?>
             <p class="explore-results-meta">
-                <?php if ($topicFilter !== '' && $searchQuery !== ''): ?>
+                <?php if ($topicFilter !== '' && $levelFilter !== '' && $searchQuery !== ''): ?>
+                    <?= e(t('search.in_topic_level_matching', [
+                        'topic' => topic_label($topicFilter),
+                        'level' => $levelChipLabel($levelFilter),
+                        'query' => $searchQuery,
+                    ])) ?>
+                <?php elseif ($topicFilter !== '' && $levelFilter !== ''): ?>
+                    <?= e(t('search.about_topic_level', [
+                        'topic' => topic_label($topicFilter),
+                        'level' => $levelChipLabel($levelFilter),
+                    ])) ?>
+                <?php elseif ($topicFilter !== '' && $searchQuery !== ''): ?>
                     <?= e(t('search.in_topic_matching', ['topic' => topic_label($topicFilter), 'query' => $searchQuery])) ?>
                 <?php elseif ($topicFilter !== ''): ?>
                     <?= e(t('search.about_topic', ['topic' => topic_label($topicFilter)])) ?>

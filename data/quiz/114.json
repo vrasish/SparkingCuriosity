@@ -1,0 +1,67 @@
+{
+    "book_id": 114,
+    "title": "How Do Living Things Adapt?",
+    "intro": "This quiz checks what you learned about adaptations, camouflage, and biotic and abiotic components of a habitat.",
+    "questions": [
+        {
+            "id": 1,
+            "prompt": "What is an adaptation?",
+            "choices": [
+                "A change that happens whenever an animal wants",
+                "A characteristic or behavior that helps an organism survive in its habitat",
+                "A place where an animal lives",
+                "A type of food that animals eat"
+            ],
+            "correct_index": 1,
+            "explanation": "An adaptation is a characteristic or behavior that helps an organism survive in a particular habitat."
+        },
+        {
+            "id": 2,
+            "prompt": "How does camouflage help animals survive?",
+            "choices": [
+                "It makes animals grow faster",
+                "It helps animals find more water",
+                "It helps animals blend into their surroundings and avoid predators",
+                "It allows animals to live without food"
+            ],
+            "correct_index": 2,
+            "explanation": "Camouflage helps organisms blend into their surroundings, making it harder for predators to spot them."
+        },
+        {
+            "id": 3,
+            "prompt": "Which of the following is an abiotic component of a habitat?",
+            "choices": [
+                "Grass",
+                "Birds",
+                "Insects",
+                "Sunlight"
+            ],
+            "correct_index": 3,
+            "explanation": "Abiotic components are nonliving things such as sunlight, soil, water, and rocks, while grass, birds, and insects are biotic."
+        },
+        {
+            "id": 4,
+            "prompt": "Which of the following is an example of a once-living biotic component?",
+            "choices": [
+                "A fallen dead leaf",
+                "A rock",
+                "Water",
+                "Sunlight"
+            ],
+            "correct_index": 0,
+            "explanation": "A fallen dead leaf came from a living plant, so it is a once-living biotic component of the habitat."
+        },
+        {
+            "id": 5,
+            "prompt": "How do adaptations generally develop?",
+            "choices": [
+                "Animals decide to change their bodies whenever they want",
+                "Adaptations appear overnight",
+                "Helpful inherited characteristics can become more common over many generations",
+                "Every organism develops the same adaptations"
+            ],
+            "correct_index": 2,
+            "explanation": "Adaptations develop over many generations as helpful inherited characteristics are passed on and become more common."
+        }
+    ]
+}
